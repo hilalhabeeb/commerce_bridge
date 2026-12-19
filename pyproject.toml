@@ -1,0 +1,21 @@
+[project]
+name = "commerce_bridge"
+authors = [{name = "Hilal Habeeb", email = "hilalhabeeb@users.noreply.github.com"}]
+description = "Preview and reconcile WooCommerce orders and inventory in ERPNext"
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+dynamic = ["version"]
+dependencies = ["requests>=2.31"]
+
+[build-system]
+requires = ["flit_core>=3.9,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<16.0.0"
+erpnext = ">=15.0.0,<16.0.0"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

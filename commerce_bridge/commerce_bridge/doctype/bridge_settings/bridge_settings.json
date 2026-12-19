@@ -1,0 +1,215 @@
+{
+  "doctype": "DocType",
+  "name": "Bridge Settings",
+  "module": "Commerce Bridge",
+  "issingle": 1,
+  "field_order": [
+    "dashboard",
+    "connection",
+    "store_url",
+    "consumer_key",
+    "consumer_secret",
+    "company",
+    "currency",
+    "price_list",
+    "warehouse",
+    "extra_warehouses",
+    "orders_section",
+    "start_date",
+    "guest_customer",
+    "customer_map",
+    "rates",
+    "tax_account",
+    "shipping_account",
+    "fee_account",
+    "cost_center",
+    "controls",
+    "manual_sync",
+    "scheduled_sync",
+    "draft_invoices",
+    "sync_stock",
+    "sync_prices",
+    "name_owner",
+    "activity",
+    "last_run",
+    "last_result"
+  ],
+  "fields": [
+    {
+      "fieldname": "dashboard",
+      "fieldtype": "HTML",
+      "label": "Dashboard"
+    },
+    {
+      "fieldname": "connection",
+      "fieldtype": "Section Break",
+      "label": "Connection"
+    },
+    {
+      "fieldname": "store_url",
+      "fieldtype": "Data",
+      "label": "Store URL",
+      "reqd": 1
+    },
+    {
+      "fieldname": "consumer_key",
+      "fieldtype": "Password",
+      "label": "Consumer key",
+      "reqd": 1
+    },
+    {
+      "fieldname": "consumer_secret",
+      "fieldtype": "Password",
+      "label": "Consumer secret",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "Company",
+      "reqd": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "currency",
+      "fieldtype": "Link",
+      "label": "Store currency",
+      "reqd": 1,
+      "options": "Currency"
+    },
+    {
+      "fieldname": "price_list",
+      "fieldtype": "Link",
+      "label": "Selling price list",
+      "reqd": 1,
+      "options": "Price List"
+    },
+    {
+      "fieldname": "warehouse",
+      "fieldtype": "Link",
+      "label": "Order warehouse",
+      "reqd": 1,
+      "options": "Warehouse"
+    },
+    {
+      "fieldname": "extra_warehouses",
+      "fieldtype": "Small Text",
+      "label": "Additional stock warehouses (one per line)"
+    },
+    {
+      "fieldname": "orders_section",
+      "fieldtype": "Section Break",
+      "label": "Orders"
+    },
+    {
+      "fieldname": "start_date",
+      "fieldtype": "Date",
+      "label": "Import from (UTC)",
+      "reqd": 1
+    },
+    {
+      "fieldname": "guest_customer",
+      "fieldtype": "Link",
+      "label": "Guest customer",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "customer_map",
+      "fieldtype": "Code",
+      "label": "Woo customer ID to ERP customer (JSON)",
+      "options": "JSON"
+    },
+    {
+      "fieldname": "rates",
+      "fieldtype": "Code",
+      "label": "Company currency per order currency unit (JSON)",
+      "options": "JSON"
+    },
+    {
+      "fieldname": "tax_account",
+      "fieldtype": "Link",
+      "label": "VAT account",
+      "options": "Account"
+    },
+    {
+      "fieldname": "shipping_account",
+      "fieldtype": "Link",
+      "label": "Shipping account",
+      "options": "Account"
+    },
+    {
+      "fieldname": "fee_account",
+      "fieldtype": "Link",
+      "label": "Fee account",
+      "options": "Account"
+    },
+    {
+      "fieldname": "cost_center",
+      "fieldtype": "Link",
+      "label": "Cost center",
+      "reqd": 1,
+      "options": "Cost Center"
+    },
+    {
+      "fieldname": "controls",
+      "fieldtype": "Section Break",
+      "label": "Write permissions"
+    },
+    {
+      "fieldname": "manual_sync",
+      "fieldtype": "Check",
+      "label": "Allow manual sync"
+    },
+    {
+      "fieldname": "scheduled_sync",
+      "fieldtype": "Check",
+      "label": "Allow scheduled sync every 15 minutes"
+    },
+    {
+      "fieldname": "draft_invoices",
+      "fieldtype": "Check",
+      "label": "Also create draft invoices"
+    },
+    {
+      "fieldname": "sync_stock",
+      "fieldtype": "Check",
+      "label": "Publish available stock"
+    },
+    {
+      "fieldname": "sync_prices",
+      "fieldtype": "Check",
+      "label": "Publish selling prices"
+    },
+    {
+      "fieldname": "name_owner",
+      "fieldtype": "Select",
+      "label": "Simple product name source",
+      "options": "Disabled\nERPNext\nWooCommerce"
+    },
+    {
+      "fieldname": "activity",
+      "fieldtype": "Section Break",
+      "label": "Activity"
+    },
+    {
+      "fieldname": "last_run",
+      "fieldtype": "Datetime",
+      "label": "Last successful sync",
+      "read_only": 1
+    },
+    {
+      "fieldname": "last_result",
+      "fieldtype": "Long Text",
+      "label": "Last report",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ]
+}

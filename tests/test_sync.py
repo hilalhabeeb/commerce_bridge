@@ -1,0 +1,45 @@
+import unittest
+from unittest.mock import MagicMock, patch
+
+from commerce_bridge import sync
+
+
+class SyncTests(unittest.TestCase):
+    def test_variants(self):
+        woo = MagicMock()
+        woo.pages.side_effect = [[dict(id=1, type="variable")], [dict(id=2, sku="SKU")]]
+        self.assertEqual(list(sync.catalog(woo))[0][0], "products/1/variations/2")
+
+    def test_duplicates(self):
+        self.assertEqual(sync.index([("x", {"sku": "A"}), ("y", {"sku": "A"})]), {"A": None})
+
+    def test_holds(self):
+        self.assertFalse(sync.stock_allowed({"manage_stock": True, "backorders": "no"}, True))
+        self.assertFalse(sync.stock_allowed({"manage_stock": True, "backorders": "yes"}, False))
+        self.assertTrue(sync.stock_allowed({"manage_stock": True, "backorders": "no"}, False))
+
+    def test_reservations(self):
+        rows = [dict(actual_qty=10, reserved_qty=4), dict(actual_qty=2, reserved_qty=5)]
+        self.assertEqual(sync.available(rows), 3)
+        self.assertEqual(sync.available(rows[1:]), 0)
+
+    def test_preview(self):
+        self.assertFalse(sync.enabled({}, "preview"))
+        self.assertFalse(sync.enabled({"manual_sync": 1}, "scheduled"))
+        self.assertFalse(sync.enabled({"scheduled_sync": 1}, "apply"))
+        self.assertTrue(sync.enabled({"manual_sync": 1}, "apply"))
+
+    def test_replay(self):
+        self.assertEqual(sync.action({"status": "processing"}, {"sales_order": "SO-1"}), "existing")
+        self.assertEqual(sync.action({"status": "processing"}, {}), "import")
+        self.assertEqual(sync.action({"status": "cancelled"}, {"sales_order": "SO-1"}), "review")
+        self.assertEqual(
+            sync.action({"status": "completed", "refunds": [{"id": 123}]}, {}), "review"
+        )
+
+    def test_permission(self):
+        with patch.object(sync, "frappe") as f:
+            f.only_for.side_effect = PermissionError
+            with self.assertRaises(PermissionError):
+                sync.run("apply")
+            f.get_single.assert_not_called()

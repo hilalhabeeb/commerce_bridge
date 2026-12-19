@@ -43,3 +43,28 @@ class SyncTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 sync.run("apply")
             f.get_single.assert_not_called()
+
+    def test_reservation_requires_matching_lines(self):
+        from types import SimpleNamespace as Row
+
+        so = Row(
+            status="To Deliver",
+            items=[Row(item_code="A", stock_qty=2, warehouse="Main", delivered_qty=0)],
+        )
+        lines = [{"sku": "A", "quantity": 2}]
+        self.assertTrue(sync.matches(so, lines, "Main"))
+        self.assertFalse(sync.matches(so, lines, "Other"))
+        so.items[0].stock_qty = 24
+        self.assertFalse(sync.matches(so, lines, "Main"))
+        so.status = "Closed"
+        self.assertFalse(sync.matches(so, lines, "Main"))
+
+    def test_schedule_sanitizes_exception(self):
+        with (
+            patch.object(sync, "frappe"),
+            patch.object(sync, "execute", side_effect=RuntimeError("secret")),
+        ):
+            with self.assertRaises(RuntimeError) as err:
+                sync.scheduled()
+            self.assertNotIn("secret", str(err.exception))
+            self.assertIsNone(err.exception.__context__)

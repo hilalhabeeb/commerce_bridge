@@ -1,4 +1,4 @@
-"""One store per site. Only the two POST endpoints are callable from Desk."""
+"""One store per site. Only the POST endpoints are callable from Desk."""
 
 import hashlib
 import json
@@ -84,12 +84,25 @@ def run(mode="preview"):
     frappe.only_for("System Manager")
     if mode not in ("preview", "apply"):
         raise ValueError("Choose preview or apply.")
-    return execute(mode)
+    if mode == "apply" and not frappe.db.get_single_value("Bridge Settings", "manual_sync"):
+        frappe.throw("Enable manual sync in Bridge Settings first.")
+    return safe_run(mode)
 
 
 def scheduled():
     if frappe.db.get_single_value("Bridge Settings", "scheduled_sync"):
-        execute("scheduled")
+        safe_run("scheduled")
+
+
+def safe_run(mode):
+    # Keep raw responses out of background traceback locals.
+    try:
+        return execute(mode)
+    except Exception:
+        pass
+    raise RuntimeError(
+        "Sync stopped. Check store access, settings and ERP permissions before retrying."
+    )
 
 
 @post
@@ -266,6 +279,18 @@ def reconcile(cfg, item, product, warehouses, held, write):
     return changes
 
 
+def matches(doc, lines, warehouse):
+    if doc.status in ("Closed", "On Hold", "Cancelled"):
+        return False
+    expected = sorted((line["sku"].strip(), Decimal(str(line["quantity"]))) for line in lines)
+    actual = sorted((row.item_code, Decimal(str(row.stock_qty))) for row in doc.items)
+    return (
+        bool(expected)
+        and expected == actual
+        and all(row.warehouse == warehouse for row in doc.items)
+    )
+
+
 def process_order(order, cfg, items, products, write):
     ref = str(int(order["id"]))
     exists = frappe.db.exists("Bridge Order", ref)
@@ -318,13 +343,18 @@ def process_order(order, cfg, items, products, write):
         if record.fingerprint != digest or status not in (0, 1):
             record.state = "Blocked"
             record.reason = "Order changed or ERP document missing/cancelled. Reconcile manually."
-        elif status == 1:
+        elif status == 1 and matches(
+            frappe.get_doc("Sales Order", record.sales_order), lines, cfg.warehouse
+        ):
             record.state = "Submitted"
             record.reason = "ERP reservation active"
             held = set()
         else:
             record.state = "Draft"
             record.reason = "Awaiting Sales Order submission"
+            if status == 1:
+                record.state = "Blocked"
+                record.reason = "Verify ERP quantities, warehouse and reservation status."
     else:
         if write:
             frappe.db.savepoint("bridge_order")
@@ -355,14 +385,16 @@ def process_order(order, cfg, items, products, write):
             record.state = "Draft"
             record.reason = "Create draft" if not write else "Draft created"
             if write:
-                so = frappe.get_doc(payload).insert()
+                for row in payload["items"]:
+                    unit = items[row["item_code"]].stock_uom
+                    row.update(uom=unit, stock_uom=unit, conversion_factor=1)
+                from copy import deepcopy
+
+                so = frappe.get_doc(deepcopy(payload)).insert()
                 check_total(order, so.grand_total)
                 record.sales_order = so.name
                 record.fingerprint = digest
                 if cfg.draft_invoices:
-                    from copy import deepcopy
-
-                    payload = deepcopy(build_order(order, settings, customer, rate))
                     payload.update(
                         doctype="Sales Invoice", posting_date=frappe.utils.today(), update_stock=0
                     )

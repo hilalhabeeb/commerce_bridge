@@ -32,7 +32,24 @@ def _money(value, currency):
     places = 2
     if currency in {"BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"}:
         places = 3
-    elif currency in ["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF"]:
+    elif currency in [
+        "BIF",
+        "CLP",
+        "DJF",
+        "GNF",
+        "ISK",
+        "JPY",
+        "KMF",
+        "KRW",
+        "PYG",
+        "RWF",
+        "UGX",
+        "VND",
+        "VUV",
+        "XAF",
+        "XOF",
+        "XPF",
+    ]:
         places = 0
     number = _number(value)
     if number != number.quantize(Decimal(1).scaleb(-places)):

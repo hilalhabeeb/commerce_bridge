@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Small WooCommerce v3 client for one public HTTPS storefront."""
 
+from decimal import Decimal, InvalidOperation
 import json
 import re
 import socket
@@ -134,16 +135,21 @@ class Woo:
         """Set absolute field values. Check ambiguous outcomes before any replay."""
         if not isinstance(changes, dict) or not changes:
             raise WooError("Expected store field updates.")
-        for attempt in range(3):
-            try:
-                data, _ = self._request("PUT", path, {}, changes)
-                if not isinstance(data, dict):
-                    raise _Transient("Expected an updated store record.")
-                return data
-            except _Transient:
-                sleep(2**attempt)
-                current = self.get(path)
-                if changes.items() <= current.items():
-                    return current
-                if attempt == 2 or not changes.keys() <= current.keys():
-                    raise WooError("Could not confirm store update.") from None
+        try:
+            data, _ = self._request("PUT", path, {}, changes)
+        except _Transient:
+            sleep(1)
+            data = self.get(path)
+        if not isinstance(data, dict):
+            raise WooError("Expected an updated store record.")
+        for key, wanted in changes.items():
+            actual = data.get(key)
+            if key == "regular_price":
+                try:
+                    if Decimal(str(actual)) == Decimal(str(wanted)):
+                        continue
+                except InvalidOperation:
+                    pass
+            if actual != wanted:
+                raise WooError("Store value differs. Review before running another sync.")
+        return data

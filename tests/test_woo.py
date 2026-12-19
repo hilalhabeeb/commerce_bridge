@@ -80,16 +80,21 @@ class WooTests(unittest.TestCase):
         self.assertEqual(self.store.update("products/1", {"stock_quantity": 4}), record)
         self.assertEqual(self.methods(), ["PUT", "GET"])
 
-    def test_retry_only_after_confirmed_mismatch(self):
+    def test_divergent_readback_stops_stock_writes(self):
         changes = {"stock_quantity": 0}
         self.reply.side_effect = [
             response(502),
             response(200, {"stock_quantity": 1}),
             response(200, changes),
         ]
-        self.assertEqual(self.store.update("products/1", changes), changes)
-        self.assertEqual(self.methods(), ["PUT", "GET", "PUT"])
-        self.assertEqual(json.loads(self.request.call_args.kwargs["body"]), changes)
+        with self.assertRaises(WooError):
+            self.store.update("products/1", changes)
+        self.assertEqual(self.methods(), ["PUT", "GET"])
+
+    def test_success_must_confirm_fields(self):
+        self.reply.return_value = response(200, {"stock_quantity": 2})
+        with self.assertRaises(WooError):
+            self.store.update("products/1", {"stock_quantity": 3})
 
     def test_failed_readback_stops_writes(self):
         self.reply.side_effect = [TimeoutError(), response(403)]

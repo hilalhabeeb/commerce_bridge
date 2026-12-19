@@ -39,5 +39,5 @@ jobs:
             bench --site test.localhost install-app commerce_bridge
             bench --site test.localhost list-apps
             bench --site test.localhost execute commerce_bridge.smoke.verify
+            bench --site test.localhost execute commerce_bridge.smoke.verify_import
           '
-

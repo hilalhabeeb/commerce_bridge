@@ -41,3 +41,110 @@ def verify():
     finally:
         frappe.db.rollback()
     print("Refund review, replay and hold release verified")
+
+
+def verify_import():
+    """Only the clean Actions site is allowed to create these synthetic fixtures."""
+    import frappe
+    from unittest.mock import patch
+    from commerce_bridge import sync
+
+    if frappe.local.site != "test.localhost" or frappe.db.count("Company"):
+        raise RuntimeError("Use an empty disposable test.localhost site")
+    try:
+        company = frappe.get_doc(
+            dict(
+                doctype="Company",
+                company_name="Example Shop",
+                abbr="EXS",
+                country="United States",
+                default_currency="USD",
+                chart_of_accounts="Standard",
+            )
+        ).insert()
+        warehouse = frappe.db.get_value(
+            "Warehouse", {"company": company.name, "is_group": 0}, "name"
+        )
+        customer = frappe.get_doc(
+            dict(
+                doctype="Customer",
+                customer_name="Example Guest",
+                customer_group="Individual",
+                customer_type="Individual",
+                territory="All Territories",
+            )
+        ).insert()
+        item = frappe.get_doc(
+            dict(
+                doctype="Item",
+                item_code="BRIDGE-DEMO",
+                item_name="Sample",
+                stock_uom="Nos",
+                item_group="All Item Groups",
+                is_stock_item=1,
+            )
+        ).insert()
+        cfg = frappe.get_single("Bridge Settings")
+        cfg.update(
+            dict(
+                store_url="https://shop.example",
+                company=company.name,
+                currency="USD",
+                warehouse=warehouse,
+                price_list="Standard Selling",
+                guest_customer=customer.name,
+                cost_center=company.cost_center,
+                start_date=frappe.utils.today(),
+                draft_invoices=1,
+                manual_sync=1,
+            )
+        )
+        frappe.db.set_value("Price List", "Standard Selling", "currency", "USD")
+        order = dict(
+            id=900101,
+            status="processing",
+            currency="USD",
+            customer_id=0,
+            date_created=str(frappe.utils.today()) + "T10:00:00",
+            line_items=[
+                dict(
+                    sku=item.name,
+                    product_id=71,
+                    quantity=2,
+                    subtotal="10",
+                    total="10",
+                    total_tax="0",
+                )
+            ],
+            shipping_lines=[],
+            fee_lines=[],
+            discount_total="0",
+            shipping_total="0",
+            total_tax="0",
+            total="10",
+        )
+        with (
+            patch.object(sync, "client") as factory,
+            patch.object(frappe, "get_single", return_value=cfg) as singleton,
+        ):
+            # Keep other singleton reads on the real framework during document validation.
+            singleton.side_effect = lambda name: (
+                cfg if name == "Bridge Settings" else frappe.get_doc(name, name)
+            )
+            woo = factory.return_value
+            woo.pages.side_effect = lambda path, **kw: iter(
+                [order] if path == "orders" else [dict(id=71, sku=item.name, type="simple")]
+            )
+            sync.execute("preview")
+            assert not frappe.db.count("Sales Order")
+            for _ in range(2):
+                result = sync.execute("apply")
+                assert item.name in result["holds"], result
+                assert frappe.db.count("Sales Order") == 1, (result, frappe.get_message_log())
+                assert frappe.db.count("Sales Invoice") == 1
+            woo.update.assert_not_called()
+            for name in ("Sales Order", "Sales Invoice"):
+                assert frappe.db.get_value(name, {}, ["docstatus", "grand_total"]) == (0, 10)
+    finally:
+        frappe.db.rollback()
+    print("Preview, actual ERP drafts and duplicate protection verified")

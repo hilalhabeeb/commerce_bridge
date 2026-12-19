@@ -5,9 +5,9 @@
 
 Preview WooCommerce orders, stock and price differences inside ERPNext before enabling any writes.
 
-**Alpha Â· ERPNext and Frappe v15 Â· One store per site.** Test with a disposable site and store before use. No payment, invoice submission or automatic credit note creation.
+**Alpha · ERPNext and Frappe v15 · One store per site.** Test with a disposable site and store before use. No payment, invoice submission or automatic credit note creation.
 
-[Installation and operations](docs/operations.md) Â· [Design](docs/superpowers/specs/2026-12-19-commerce-bridge-design.md) Â· [Checks](https://github.com/hilalhabeeb/commerce_bridge/actions)
+[Installation and operations](docs/operations.md) · [Design](docs/superpowers/specs/2026-12-19-commerce-bridge-design.md) · [Checks](https://github.com/hilalhabeeb/commerce_bridge/actions)
 
 ## How it works
 

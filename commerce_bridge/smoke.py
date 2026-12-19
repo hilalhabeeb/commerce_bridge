@@ -52,16 +52,29 @@ def verify_import():
     if frappe.local.site != "test.localhost" or frappe.db.count("Company"):
         raise RuntimeError("Use an empty disposable test.localhost site")
     try:
-        company = frappe.get_doc(
+        from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
+
+        year = frappe.utils.getdate().year
+        setup_complete(
             dict(
-                doctype="Company",
+                currency="USD",
+                full_name="Example User",
                 company_name="Example Shop",
-                abbr="EXS",
+                timezone="America/New_York",
+                company_abbr="EXS",
+                industry="Manufacturing",
                 country="United States",
-                default_currency="USD",
+                fy_start_date=f"{year}-01-01",
+                fy_end_date=f"{year}-12-31",
+                language="english",
+                company_tagline="Testing",
+                email="test@example.com",
+                password=frappe.generate_hash(length=24),
                 chart_of_accounts="Standard",
             )
-        ).insert()
+        )
+        frappe.set_user("Administrator")
+        company = frappe.get_doc("Company", "Example Shop")
         warehouse = frappe.db.get_value(
             "Warehouse", {"company": company.name, "is_group": 0}, "name"
         )
@@ -80,7 +93,7 @@ def verify_import():
                 item_code="BRIDGE-DEMO",
                 item_name="Sample",
                 stock_uom="Nos",
-                item_group="All Item Groups",
+                item_group="Products",
                 is_stock_item=1,
             )
         ).insert()
@@ -144,7 +157,7 @@ def verify_import():
                 assert frappe.db.count("Sales Invoice") == 1
             woo.update.assert_not_called()
             for name in ("Sales Order", "Sales Invoice"):
-                assert frappe.db.get_value(name, {}, ["docstatus", "grand_total"]) == (0, 10)
+                assert tuple(frappe.db.get_value(name, {}, ["docstatus", "grand_total"])) == (0, 10)
     finally:
         frappe.db.rollback()
     print("Preview, actual ERP drafts and duplicate protection verified")

@@ -25,11 +25,11 @@ jobs:
           set -euo pipefail
           cd /home/frappe/frappe-bench
           cp -r "$GITHUB_WORKSPACE" apps/commerce_bridge
-          chown -R frappe:frappe apps/commerce_bridge sites logs
+          chown -R frappe apps/commerce_bridge sites logs
           su -s /bin/bash frappe -c '
             set -eu
             export HOME=/home/frappe PATH=/home/frappe/.local/bin:$PATH
-            env/bin/pip install -e apps/commerce_bridge --no-deps
+            echo /home/frappe/frappe-bench/apps/commerce_bridge > "$(env/bin/python -c "import site; print(site.getsitepackages()[0])")/commerce_bridge.pth"
             ls -1 apps > sites/apps.txt
             bench set-config -g db_host db
             bench set-config -g redis_cache redis://cache:6379/0
@@ -40,3 +40,4 @@ jobs:
             bench --site test.localhost list-apps
             bench --site test.localhost execute commerce_bridge.smoke.verify
           '
+

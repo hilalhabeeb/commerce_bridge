@@ -9,7 +9,7 @@ for i in {1..40}; do docker exec db healthcheck.sh --connect --innodb_initialize
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=shop' -addext 'subjectAltName=DNS:shop' -keyout shop.key -out shop.crt 2>/dev/null
 docker cp shop.key shop:/etc/ssl/private/ssl-cert-snakeoil.key
 docker cp shop.crt shop:/etc/ssl/certs/ssl-cert-snakeoil.pem
-docker exec shop bash -ec 'a2enmod ssl rewrite; a2ensite default-ssl; apachectl -k graceful'
+docker exec shop bash -ec 'echo memory_limit=512M > /usr/local/etc/php/conf.d/sandbox.ini; a2enmod ssl rewrite; a2ensite default-ssl; apachectl -k graceful'
 curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o wp.phar
 docker cp wp.phar shop:/tmp/wp
 wp() { docker exec -u www-data -e HOME=/tmp shop php /tmp/wp "$@"; }

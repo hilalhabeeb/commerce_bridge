@@ -20,7 +20,7 @@ wp plugin get woocommerce --field=version
 docker cp tests/sandbox/seed.php shop:/tmp/seed.php
 wp eval-file /tmp/seed.php
 wait "$pull"
-docker run -d --name erp --network bridge-test --entrypoint sleep frappe/erpnext:v15 infinity
+docker run -d --name erp --network bridge-test -p 127.0.0.1:8000:8000 --entrypoint sleep frappe/erpnext:v15 infinity
 git archive HEAD | docker exec -i -u root erp sh -c 'mkdir -p apps/commerce_bridge && tar -xf - -C apps/commerce_bridge'
 docker cp shop.crt erp:/tmp/shop.crt
 docker cp shop:/tmp/demo.json demo.json
@@ -28,3 +28,5 @@ docker cp demo.json erp:/tmp/demo.json
 docker exec -u root erp bash -ec 'chown -R frappe apps/commerce_bridge sites logs /tmp/demo.json; chmod 600 /tmp/demo.json'
 docker exec -e SSL_CERT_FILE=/tmp/shop.crt erp bash apps/commerce_bridge/tests/sandbox/bench.sh
 docker cp erp:/tmp/report.json report.json
+docker exec -d erp bench --site test.localhost serve --port 8000 --noreload
+curl --retry 15 --retry-delay 2 --retry-connrefused --retry-all-errors -fsS http://test.localhost:8000/api/method/ping

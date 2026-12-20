@@ -124,5 +124,12 @@ def run():
             assert frappe.db.get_value("Bridge Order", ref, "state") == "Review"
             report["stock"] = stock
             Path("/tmp/report.json").write_text(json.dumps(report, indent=2))
+        # Only synthetic records and nonfunctional placeholders reach the browser.
+        cfg.consumer_key = cfg.consumer_secret = "example-only"
+        cfg.manual_sync = 0
+        cfg.last_result = json.dumps(report["review"])
+        cfg.last_run = frappe.utils.now_datetime()
+        cfg.save()
+        frappe.db.commit()
     finally:
         frappe.db.rollback()

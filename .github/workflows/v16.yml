@@ -1,9 +1,5 @@
 name: ERPNext v16
-on:
-  workflow_dispatch:
-  push:
-    branches: [test/woocommerce-sandbox]
-    paths: ['.github/workflows/v16.yml']
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -30,7 +26,6 @@ jobs:
           cd /home/frappe/frappe-bench
           cp -r "$GITHUB_WORKSPACE" apps/commerce_bridge
           chown -R frappe apps/commerce_bridge sites logs
-          sed -i 's/<16.0.0/<17.0.0/g' apps/commerce_bridge/pyproject.toml
           su -s /bin/bash frappe -c '
             set -eu
             export HOME=/home/frappe PATH=/home/frappe/.local/bin:$PATH

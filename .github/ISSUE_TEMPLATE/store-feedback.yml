@@ -1,0 +1,38 @@
+name: Sandbox feedback
+description: Share a test result or an integration problem without customer details.
+title: "[Sandbox] "
+body:
+  - type: markdown
+    attributes:
+      value: "Use made-up order and SKU values. Never include API keys, real customer data, credentials, store URLs or full payloads."
+  - type: input
+    id: versions
+    attributes:
+      label: Bridge, ERPNext, Frappe and WooCommerce versions
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Workflow
+      options:
+        - Preview and mapping
+        - Stock and pricing
+        - Draft orders and invoices
+        - Refunds and cancellations
+        - Setup and other
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What did you try?
+      description: Include the smallest reproducible example with sample data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

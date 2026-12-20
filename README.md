@@ -9,6 +9,12 @@ Preview WooCommerce orders, stock and price differences inside ERPNext before en
 
 [Installation and operations](docs/operations.md) · [Design](docs/superpowers/specs/2026-12-19-commerce-bridge-design.md) · [Checks](https://github.com/hilalhabeeb/commerce_bridge/actions)
 
+[![Preview showing a held SKU and an unrelated stock correction](docs/demo.png)](https://github.com/hilalhabeeb/commerce_bridge/releases/download/v0.1.1/commerce-bridge-demo.mp4)
+
+[Watch the 61-second demo (MP4)](https://github.com/hilalhabeeb/commerce_bridge/releases/download/v0.1.1/commerce-bridge-demo.mp4) | [Reproduce the sandbox test](docs/sandbox.md) | [Give feedback](https://github.com/hilalhabeeb/commerce_bridge/issues/new?template=store-feedback.yml)
+
+The dashboard replay uses data from a disposable WooCommerce store and ERPNext v15. On the main branch, v16 installation and draft imports are also tested with synthetic responses. The published v0.1.1 package targets v15.
+
 ## How it works
 
 1. Link existing simple products and variations by exact SKU and ERPNext Item Code.
@@ -27,7 +33,7 @@ Open **Bridge Settings** as a System Manager. Start with read-only store credent
 
 ## Local checks
 
-Run `python -m unittest discover -s tests -v` from a clone using Python 3.10 or later. The synthetic tests do not require a store, API keys or a bench. The separate ERPNext workflow installs the app on a disposable v15 site.
+Run `python -m unittest discover -s tests -v` from a clone using Python 3.10 or later. The synthetic tests do not require a store, API keys or a bench. The ERPNext workflows install the app on disposable sites. The Store sandbox workflow exercises a real WooCommerce installation.
 
 [Contribute](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
 

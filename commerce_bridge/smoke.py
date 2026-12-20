@@ -155,6 +155,13 @@ def verify_import():
                 assert item.name in result["holds"], result
                 assert frappe.db.count("Sales Order") == 1, (result, frappe.get_message_log())
                 assert frappe.db.count("Sales Invoice") == 1
+            order["status"] = "on-hold"
+            assert item.name in sync.execute("apply")["holds"]
+            assert frappe.db.get_value("Bridge Order", "900101", "state") == "Waiting"
+            order["status"] = "processing"
+            sync.execute("apply")
+            assert frappe.db.get_value("Bridge Order", "900101", "state") == "Draft"
+            assert frappe.db.count("Sales Order") == frappe.db.count("Sales Invoice") == 1
             woo.update.assert_not_called()
             for name in ("Sales Order", "Sales Invoice"):
                 assert tuple(frappe.db.get_value(name, {}, ["docstatus", "grand_total"])) == (0, 10)

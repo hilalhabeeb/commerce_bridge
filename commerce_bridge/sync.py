@@ -61,9 +61,9 @@ def enabled(config, mode):
 def action(order, previous):
     if order.get("refunds") or order.get("status") in ("cancelled", "refunded", "failed"):
         return "review"
-    if previous.get("sales_order"):
-        return "existing"
-    return "import" if order["status"] in ("processing", "completed") else "hold"
+    if order.get("status") not in ("processing", "completed"):
+        return "hold"
+    return "existing" if previous.get("sales_order") else "import"
 
 
 def client(cfg):

@@ -37,6 +37,14 @@ class SyncTests(unittest.TestCase):
             sync.action({"status": "completed", "refunds": [{"id": 123}]}, {}), "review"
         )
 
+    def test_existing_order_returns_to_hold_until_payment_status_recovers(self):
+        previous = {"sales_order": "SO-1"}
+        for status in ("pending", "on-hold", "custom-status", None):
+            with self.subTest(status=status):
+                self.assertEqual(sync.action({"status": status}, previous), "hold")
+        self.assertEqual(sync.action({"status": "completed"}, previous), "existing")
+        self.assertEqual(sync.action({"status": "on-hold", "refunds": [{"id": 1}]}, previous), "review")
+
     def test_permission(self):
         with patch.object(sync, "frappe") as f:
             f.only_for.side_effect = PermissionError

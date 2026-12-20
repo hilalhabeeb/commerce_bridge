@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.1 — stock holds after order status changes
+
+- Keep stock on hold when an imported WooCommerce order returns to pending payment, goes on hold or enters an unknown status. Refund and cancellation reviews still take priority.
+- Reuse the original ERP documents when processing resumes. Added unit and ERPNext regression checks for this transition.
+
 ## 0.1.0 — first public alpha
 
 - Preview published WooCommerce products, variations and orders in ERPNext Desk.

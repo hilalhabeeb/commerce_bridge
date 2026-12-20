@@ -1,0 +1,21 @@
+name: Store sandbox
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/woocommerce-sandbox]
+    paths: ['.github/workflows/sandbox.yml', 'tests/sandbox/**']
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create a disposable store and import an order
+        run: bash tests/sandbox/run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-report
+          path: report.json
+          if-no-files-found: error

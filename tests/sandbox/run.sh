@@ -20,7 +20,8 @@ wp plugin get woocommerce --field=version
 docker cp tests/sandbox/seed.php shop:/tmp/seed.php
 wp eval-file /tmp/seed.php
 wait "$pull"
-docker run -d --name erp --network bridge-test -p 127.0.0.1:8000:8000 --entrypoint sleep frappe/erpnext:v15 infinity
+docker run -d --name erp --network bridge-test -p 127.0.0.1:8000:8000 frappe/erpnext:v15 sleep infinity
+docker exec erp test -s sites/assets/assets.json
 git archive HEAD | docker exec -i -u root erp sh -c 'mkdir -p apps/commerce_bridge && tar -xf - -C apps/commerce_bridge'
 docker cp shop.crt erp:/tmp/shop.crt
 docker cp shop:/tmp/demo.json demo.json

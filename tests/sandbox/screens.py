@@ -15,7 +15,7 @@ with sync_playwright() as p:
     ]:
         page.goto(base + "/app/" + route, wait_until="domcontentloaded")
         try:
-            page.get_by_text(marker,exact=False).first.wait_for(timeout=30000)
+            page.get_by_text(marker,exact=False).first.wait_for(timeout=12000)
             page.wait_for_timeout(1000)
         except Exception:
             failures.append(name)

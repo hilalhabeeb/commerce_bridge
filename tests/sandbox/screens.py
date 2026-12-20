@@ -7,6 +7,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1540, "height": 1000})
     response = page.request.post(base + "/api/method/login", form={"usr":"Administrator", "pwd":"disposable"})
     assert response.ok, response.status
+    failures = []
     for route, marker, name in [
         ("bridge-settings", "Stock on hold", "dashboard"),
         ("bridge-order/11", "Resolve review", "review"),
@@ -16,6 +17,9 @@ with sync_playwright() as p:
         try:
             page.get_by_text(marker,exact=False).first.wait_for(timeout=30000)
             page.wait_for_timeout(1000)
+        except Exception:
+            failures.append(name)
         finally:
             page.screenshot(path="desk-"+name+".png")
     browser.close()
+    assert not failures, failures

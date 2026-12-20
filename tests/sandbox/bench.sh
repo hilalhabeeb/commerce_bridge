@@ -9,3 +9,4 @@ bench set-config -g redis_socketio redis://cache:6379/2
 bench new-site test.localhost --db-root-password disposable --admin-password disposable --mariadb-user-host-login-scope=% --install-app erpnext
 bench --site test.localhost install-app commerce_bridge
 bench --site test.localhost execute commerce_bridge.sandbox_test.run
+bench --site test.localhost set-admin-password disposable

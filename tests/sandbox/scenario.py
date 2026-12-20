@@ -125,6 +125,11 @@ def run():
             report["stock"] = stock
             Path("/tmp/report.json").write_text(json.dumps(report, indent=2))
         # Only synthetic records and nonfunctional placeholders reach the browser.
+        values = {f.fieldname: cfg.get(f.fieldname) for f in cfg.meta.fields if f.fieldtype in (
+            "Data", "Link", "Date", "Check", "Select"
+        )}
+        cfg = frappe.get_single("Bridge Settings")
+        cfg.update(values)
         cfg.consumer_key = cfg.consumer_secret = "example-only"
         cfg.manual_sync = 0
         cfg.last_result = json.dumps(report["review"])
